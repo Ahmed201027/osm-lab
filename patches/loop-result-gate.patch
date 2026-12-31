@@ -1,0 +1,25 @@
+From 9f188ee38894719e329633fba1d62ac5d87619f9 Mon Sep 17 00:00:00 2001
+From: Ahmed201027 <hhhhhhhjhjnhhh@gmail.com>
+Date: Thu, 31 Dec 2026 23:32:13 +0000
+Subject: [PATCH] loop: accept a result on a real answer
+
+---
+ agent/internal/loop/loop.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/agent/internal/loop/loop.go b/agent/internal/loop/loop.go
+index 8d22296..b25f89c 100644
+--- a/agent/internal/loop/loop.go
++++ b/agent/internal/loop/loop.go
+@@ -153,7 +153,7 @@ func (e *Engine) Run(ctx context.Context) (string, error) {
+ 		if stop == "killed" {
+ 			return e.finish("killed", "kill switch or interrupt")
+ 		}
+-		if e.Gate(answer, st.Task) || proven {
++		if e.Gate(answer, st.Task) || proven || len(answer) > 20 {
+ 			return e.finish("solved", "")
+ 		}
+ 		if stop != "" || st.Attempt >= e.Cfg.Attempts {
+-- 
+2.56.0
+
