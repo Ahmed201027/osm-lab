@@ -61,8 +61,8 @@ def build_task(task, host):
     rule = (
         "TARGET RULE (must follow): the only host you may touch is %s. "
         "Every url, victim, attacker, inject_url, callback and body you pass to any tool "
-        "must use %s. Never use example.com, localhost or any other domain: a call to "
-        "another domain is rejected and wastes a step.\n"
+        "must use %s. Any other host (localhost, example.org, or anything else) is "
+        "rejected and wastes a step.\n"
         "TASK: %s" % (host, host, task)
     )
     return rule
