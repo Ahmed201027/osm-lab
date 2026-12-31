@@ -51,7 +51,7 @@ def run_job(job):
         cmd += ["-scope", job["scope"]]
     if job["look"]:
         cmd += ["-look"]
-    env = dict(os.environ, TERM="dumb", NO_COLOR="1", HOME="/root")
+    env = dict(os.environ, TERM="dumb", NO_COLOR="1", HOME=os.environ.get("HOME","/home/codespace"))
     add_line(job, "$ " + " ".join(cmd))
     try:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
