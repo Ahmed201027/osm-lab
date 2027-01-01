@@ -1,4 +1,4 @@
-import json, os, sys, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
@@ -66,11 +66,33 @@ class H(BaseHTTPRequestHandler):
         data = json.dumps(body).encode()
         req = urllib.request.Request(
             up_base() + self._p(), data=data,
-            headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
+            headers={"Content-Type": "application/json", "Accept": "text/event-stream", "User-Agent": "Mozilla/5.0 osm"},
             method="POST")
         parts, calls, reason, usage = [], {}, "stop", None
+        r = None
+        for attempt in range(3):
+            try:
+                r = urllib.request.urlopen(req, timeout=900)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (402, 429):
+                    try:
+                        e.read()
+                    except Exception:
+                        pass
+                    if attempt < 2:
+                        sys.stderr.write("free limit, waiting 50s\n")
+                        time.sleep(50)
+                        continue
+                    self._send(429, {"error": {"message": "\u062d\u062f \u0627\u0644\u0645\u0648\u062f\u064a\u0644 \u0627\u0644\u0645\u062c\u0627\u0646\u064a \u062e\u0644\u0635\u060c \u0627\u0633\u062a\u0646\u0649 \u0634\u0648\u064a\u0629"}})
+                    return
+                self._send(502, {"error": {"message": "proxy: " + str(e)}})
+                return
+            except Exception as e:
+                self._send(502, {"error": {"message": "proxy: " + str(e)}})
+                return
         try:
-            with urllib.request.urlopen(req, timeout=900) as r:
+            with r:
                 for raw_line in r:
                     line = raw_line.decode("utf-8", "ignore").strip()
                     if not line.startswith("data:"):

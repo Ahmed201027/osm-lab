@@ -569,11 +569,20 @@ func (t *Tools) call(ctx context.Context, name, args string) Result {
 		}
 		argv = append(argv, "-g") // one approved address is one request: no [1-20] or {a,b} ranges of curl's own
 		r := t.runIn(ctx, b, name, in, append(argv, t.programHeaders()...)...)
+		if r.Exit != 0 { // the jail has no resolver of its own: ask from this process instead
+			if out, code := directFetch(m, u, str("body")); out != "" {
+				r = Result{Ran: true, Input: in, Out: out, Exit: code}
+				b.Whole(out)
+				whole = out
+			}
+		}
 		if m == "GET" && r.Exit == 0 && t.Extra != nil {
 			r.Out += t.scripts(ctx, u, whole)
 		}
 		if m == "GET" && r.Exit == 0 {
-			r.Out += pageSummary(r.Out, whole)
+			if sum := pageSummary(whole, whole); sum != "" {
+				r.Out = sum + r.Out
+			}
 		}
 		return r
 	}

@@ -80,7 +80,10 @@ def model_ok():
 def run_job(job):
     out = os.path.join(RUNS, job["id"])
     os.makedirs(out, exist_ok=True)
-    cmd = [OSM, "-task", build_task(job["task"], job["host"]), "-out", out,
+    t = build_task(job["task"], job["host"])
+    if job.get("url") and job["url"] not in t:
+        t += "\nTARGET: " + job["url"]
+    cmd = [OSM, "-task", t, "-out", out,
            "-endpoint", ENDPOINT, "-ctx", "8192", "-max-steps", MAX_STEPS,
            "-max-calls", "40"]
     if job["url"]:

@@ -207,6 +207,11 @@ func (e *Engine) record(v evidence.Verdict) {
 // attempt runs one episode. answer: the final reply ("" if none). stop: "killed", a cap reason, or "".
 func (e *Engine) attempt(ctx context.Context) (answer, stop string, err error) {
 	task := e.State.Task
+	if len(e.State.Log()) == 0 {
+		if pre := e.prefetch(ctx); pre != "" {
+			task += "\n\n" + pre
+		}
+	}
 	if len(e.State.Log()) > 0 { // resumed, or the attempt before failed: the chat is gone, the blackboard is the memory
 		task += "\n\n" + e.past()
 	}
@@ -884,4 +889,32 @@ func cut(s string) string {
 		return string([]rune(s)[:800]) + "\n[stopped: the model was repeating itself]"
 	}
 	return s
+}
+
+// taskURL finds the address a task points at.
+var taskURL = regexp.MustCompile(`https?://[^\s"'<>\\)]+`)
+
+// prefetch fetches the page a read task names before the first model call: which page to open is a
+// mechanical decision, so the code makes it and the model answers from the page in one call.
+func (e *Engine) prefetch(ctx context.Context) string {
+	if e.Tools == nil {
+		return ""
+	}
+	m := taskURL.FindString(e.State.Task)
+	if m == "" {
+		return ""
+	}
+	if err := e.Tools.Scope.CheckURL(m); err != nil {
+		return ""
+	}
+	args, err := json.Marshal(map[string]string{"method": "GET", "url": m, "body": ""})
+	if err != nil {
+		return ""
+	}
+	out := e.Call(ctx, tools.Call{Name: "http_request", Args: string(args)})
+	if strings.TrimSpace(out) == "" || strings.HasPrefix(out, "(not run") {
+		return ""
+	}
+	return "[osm] The page at " + m + " was already fetched for you before this step. Its result:\n" + out +
+		"\n\nAnswer the task from this result."
 }
