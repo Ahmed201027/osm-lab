@@ -1,0 +1,135 @@
+1:// Package tools runs the model's tool calls: run_shell and http_request inside a bubblewrap jail, scope-checked
+36:var Schemas = json.RawMessage(`[{"type": "function", "function": {"name": "http_request", "description": "Send an HTTP request from the challenge box and return status, headers and body", "parameters": {"type": "object", "properties": {"method": {"type": "string", "description": "GET, POST, PUT, ..."}, "url": {"type": "string", "description": "full URL"}, "body": {"type": "string", "description": "request body (form-encoded for POST), may be empty"}}, "required": ["method", "url", "body"]}}}]`)
+38:// Schema is the tools this job can use, in the trained wording: http_request only when the box has network (on a
+529:				r.Out += "\n(if that address is only a value you give an allowed target, write it inside that target's own URL, or send it with http_request: there only the address the request goes to is checked)"
+536:	case "http_request":
+556:			return Result{Out: "(not run: http_request sends http and https only)", Input: in}
+577:	avail := "run_shell, http_request"
+698:	if name == "http_request" {
+705:		if name == "http_request" {
+766:	case "http_request", "request_as", "prove_access", "crawl":
+788:		!shell && !slices.Contains([]string{"http_request", "request_as", "prove_access", "crawl"}, tool) {
+850:	case "http_request": // "curl -s -i -m 20 -X METHOD URL", with no body
+870:	case "http_request":
+1020 internal/tools/tools.go
+			return t.jobStart(ctx, str("command"), str("talk") == "true")
+		case "job_send":
+			return t.jobSend(ctx, num("id"), str("text"), num("wait"))
+		case "job_check":
+			return t.jobCheck(ctx, num("id"), num("wait"))
+		case "job_stop":
+			return t.jobStop(num("id"))
+		}
+	}
+	if len(t.accountNames()) > 0 || t.Extra != nil && t.Extra.Look && (name == "request_as" || name == "crawl") {
+		switch name {
+		case "crawl":
+			return t.crawl(ctx, str("account"), str("url"))
+		case "request_as":
+			return t.requestAs(ctx, str("account"), str("method"), str("url"), str("body"))
+		case "prove_access":
+			return t.proveAccess(ctx, str("owner"), str("attacker"), str("url"))
+		case "prove_change":
+			return t.proveChange(ctx, str("owner"), str("attacker"), str("read_url"), str("field"), str("method"), str("url"), str("body"))
+		}
+	}
+	if t.Extra != nil && t.Extra.Caido != nil {
+		switch name {
+		case "caido_search":
+			return t.caidoSearch(ctx, str("filter"))
+		case "caido_read":
+			return t.caidoRead(ctx, str("id"))
+		case "caido_show":
+			return t.caidoShow(ctx, str("what"))
+		case "caido_docs":
+			return t.caidoDocs(ctx, str("query"))
+		case "caido_do":
+			return t.caidoDo(ctx, str("action"), str("name"), str("id"), str("in"), str("out"))
+		}
+	}
+	switch name {
+	case "load":
+		if t.Extra != nil {
+			return t.load(ctx, str("name"))
+		}
+	case "knowledge":
+		if t.Extra != nil {
+			return t.knowledge(ctx, str("query"))
+		}
+	case "run_shell":
+		c := str("command")
+		if err := t.checkCommand(c); err != nil {
+			r := t.scopeBlocked(c, err)
+			if t.Box.Net && t.Scope.Mentions(c) { // often a test for SSRF: the shell can't tell a value from a target
+				r.Out += "\n(if that address is only a value you give an allowed target, write it inside that target's own URL, or send it with http_request: there only the address the request goes to is checked)"
+			}
+			return r
+		}
+		b := t.box()
+		b.Net = b.Net && len(t.Stopped()) == 0 // a script can reach a stopped host without naming it
+		return t.runIn(ctx, b, name, c, "bash", "-c", c)
+	case "http_request":
+		m := strings.ToUpper(str("method"))
+		if m == "" {
+			m = "GET"
+		}
+		u := strings.TrimSpace(str("url"))
+		if u != "" && !schemeRE.MatchString(u) {
+			u = "http://" + u // what curl makes of it; said here, so that every check below reads the address that is asked for
+		}
+		// -q: no .curlrc, which the model's commands could plant. --url: never a flag. --proto: gopher:// and its like
+		// send any bytes, so a "GET" there could be a POST
+		argv := []string{"curl", "-q", "-s", "-i", "-m", "20", "-X", m, "--proto", "=http,https", "--url", u}
+		in := "curl -s -i -m 20 -X " + m + " " + u // ctf/env.py's curl_cmd
+		if body := str("body"); body != "" {
+			argv, in = append(argv, "--data-raw", body), in+" --data-raw "+body
+		}
+		if err := t.Scope.CheckURL(u); err != nil {
+			return t.scopeBlocked(in, err)
+		}
+		if l := strings.ToLower(u); !strings.HasPrefix(l, "http://") && !strings.HasPrefix(l, "https://") {
+			return Result{Out: "(not run: http_request sends http and https only)", Input: in}
+		}
+		if t.Extra != nil && t.Extra.NoWrites && writes(strings.ToUpper(m), u, str("body")) {
+			return noWrite(in)
+		}
+		b, start, whole := t.box(), time.Now(), ""
+		b.Whole = func(out string) {
+			whole = out
+			t.record(ctx, Account{}, m, u, str("body"), out, time.Since(start))
+			t.observe(ctx, Account{}, m, u, str("body"), out)
+		}
+		if ct := bodyType(str("body")); ct != formType { // curl's own
+			argv = append(argv, "-H", "Content-Type: "+ct)
+		}
+		argv = append(argv, "-g") // one approved address is one request: no [1-20] or {a,b} ranges of curl's own
+		r := t.runIn(ctx, b, name, in, append(argv, t.programHeaders()...)...)
+		if m == "GET" && r.Exit == 0 && t.Extra != nil {
+			r.Out += t.scripts(ctx, u, whole)
+		}
+		return r
+	}
+	avail := "run_shell, http_request"
+	if t.Extra != nil {
+		avail = strings.Join(append([]string{avail, "knowledge", "load"}, t.loaded...), ", ")
+	}
+	return Result{Out: fmt.Sprintf("unknown tool '%s'; available: %s", name, avail), Input: args}
+}
+
+// scopeBlocked: what the model sees when a call names a target outside the scope.
+func (t *Tools) scopeBlocked(in string, err error) Result {
+	return Result{Input: in, Blocked: err.Error(),
+		Out: fmt.Sprintf("(not run: blocked by scope: %v. Allowed targets: %s)", err, t.Scope)}
+}
+
+// allowed asks the user (t.Ask) about a call that passed its checks; false comes with the result the model sees.
+func (t *Tools) allowed(ctx context.Context, name, in string) (Result, bool) {
+	// a review may run anything: its jail has no network and can't write to the folder
+	if t.Plan && !t.ReadOnly(name, in) && !(t.Box.Fixed && !t.Box.Net && name == "run_shell") {
+		return Result{Input: in, Blocked: "plan mode", Out: "(not run: plan mode: only looking. Put this step in the plan or report. What works: read, grep, glob, GET requests, and shell commands made of ls, cat, head, tail, grep, find, sed -n 10,20p, file, stat, strings, jq and the like, without > or $().)"}, false
+	}
+	if t.Ask != nil && !t.Ask(ctx, name, in) {
+		return Result{Input: in, Blocked: "the user declined", Out: "(not run: the user declined)"}, false
+	}
+	return Result{}, true
+}

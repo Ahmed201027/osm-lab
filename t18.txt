@@ -1,0 +1,4 @@
+536:	case "http_request":
+766:	case "http_request", "request_as", "prove_access", "crawl":
+850:	case "http_request": // "curl -s -i -m 20 -X METHOD URL", with no body
+870:	case "http_request":

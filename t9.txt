@@ -1,0 +1,10 @@
+84:           "-endpoint", ENDPOINT, "-ctx", "8192", "-max-steps", MAX_STEPS,
+36:var Schemas = json.RawMessage(`[{"type": "function", "function": {"name": "run_shell", "description": "Run a bash command in the challenge box (working dir /chal) and return its output", "parameters": {"type": "object", "properties": {"command": {"type": "string", "description": "the full command line"}}, "required": ["command"]}}}, {"type": "function", "function": {"name": "http_request", "description": "Send an HTTP request from the challenge box and return status, headers and body", "parameters": {"type": "object", "properties": {"method": {"type": "string", "description": "GET, POST, PUT, ..."}, "url": {"type": "string", "description": "full URL"}, "body": {"type": "string", "description": "request body (form-encoded for POST), may be empty"}}, "required": ["method", "url", "body"]}}}]`)
+524:	case "run_shell":
+593:	if t.Plan && !t.ReadOnly(name, in) && !(t.Box.Fixed && !t.Box.Net && name == "run_shell") {
+713:	if name == "run_shell" && b.Net {
+768:	case "run_shell", "job_start":
+787:	if shell := tool == "run_shell" || tool == "job_start"; shell && !clientRE.MatchString(input) ||
+832:	return (tool == "run_shell" || tool == "job_start") && (guesserRE.MatchString(input) ||
+857:	case "run_shell", "job_start":
+873:	case "run_shell":

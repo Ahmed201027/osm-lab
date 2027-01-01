@@ -1,0 +1,8 @@
+/home/codespace/osm/agent/internal/tools/accounts_test.go:225:	if call(tl, "run_shell", cmd); n.Load() != 1 {
+/home/codespace/osm/agent/internal/tools/accounts_test.go:229:	for _, tool := range []string{"run_shell", "job_start"} {
+/home/codespace/osm/agent/internal/tools/accounts_test.go:234:	if call(tl, "run_shell", map[string]string{"command": "curl -s " + u + "/orders/7"}); n.Load() != 2 {
+/home/codespace/osm/agent/internal/tools/caido_live_test.go:78:	if out := tl.Call(context.Background(), "run_shell", `{"command":"curl -sS -m 5 `+addr+`/"}`).Out; !strings.Contains(out, "curl: (7)") || strings.Contains(out, "Caido") {
+/home/codespace/osm/agent/internal/tools/change.go:96:	return (tool == "run_shell" || tool == "job_start") && t.Extra != nil && len(t.Extra.Accounts) > 0 && shellWrites(input)
+/home/codespace/osm/agent/internal/tools/crawl_test.go:135:	if !tl.Helper().Acts("run_shell", `curl "$B/setup"`) || tl.Acts("run_shell", "ls /setup") {
+/home/codespace/osm/agent/internal/tools/crawl_test.go:167:	if r := call(tl, "run_shell", map[string]string{"command": cmd}); r.Ran || !strings.Contains(r.Out, "could lock") {
+/home/codespace/osm/agent/internal/tools/cvedeck.go:259:	if t.Extra == nil || t.Extra.Review || !r.Ran || !slices.Contains([]string{"run_shell", "http_request", "request_as", "crawl", "job_check"}, name) {

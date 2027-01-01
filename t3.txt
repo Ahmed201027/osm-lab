@@ -1,0 +1,4 @@
+To https://github.com/Ahmed201027/osm-lab
+   eac2226..0286d95  fix/result-gate -> fix/result-gate
+EXIT=0
+0286d95 gate: solved only with a tool result; proxy2 (enable_thinking off, tool_calls, usage); start/recover scripts

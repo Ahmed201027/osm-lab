@@ -18,7 +18,7 @@ OSM = os.environ.get("OSM_BIN", "/content/osm/osm")
 ENDPOINT = os.environ.get("OSM_ENDPOINT", "http://127.0.0.1:8090/v1")
 RUNS = os.environ.get("OSM_RUNS", "/content/runs")
 PORT = int(os.environ.get("OSM_PORT", "8000"))
-MAX_STEPS = os.environ.get("OSM_MAX_STEPS", "8")
+MAX_STEPS = "12"
 MAX_LINES = 4000
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07|\r")
@@ -110,6 +110,10 @@ def run_job(job):
                     add_line(job, repr(e))
     except Exception as e:
         add_line(job, "فشل التشغيل: %r" % (e,))
+    finally:
+        job["status"] = "done"
+        if job.get("code") is None:
+            job["code"] = -1
         job["code"] = -1
     job["status"] = "done"
 

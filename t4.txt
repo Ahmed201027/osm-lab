@@ -1,0 +1,9 @@
+242:	modelName := flag.String("model", os.Getenv("OSM_MODEL_NAME"), "model name (hosted APIs need it; llama-server ignores it)")
+252:	maxSteps := flag.Int("max-steps", 10, "model turns with tool calls per attempt")
+256:	ctxSize := flag.Int("ctx", 16384, "the model's context window; without it, what a llama-server says")
+270:	goal := flag.String("goal", "", "work in rounds until this goal is reached, in the current folder; model and scope come from the chat's settings unless given")
+272:	serve := flag.Bool("mcp", false, "be an MCP server on stdin/stdout for another agent (Claude Code, Codex, ...): it gives osm goals and guides it; with a job (-url, -dir, -accounts, ...) it gets that job's tools and does it itself, without a model of yours")
+274:	agents := flag.Bool("agents", false, "let the model split the work between helper agents (up to 4 at a time)")
+--- start ---
+APP=http://127.0.0.1:8000  MODEL=http://127.0.0.1:8091/v1
+web=200

@@ -1,0 +1,18 @@
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null,"raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{"content":"Hey"},"finish_reason":null,"raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{"content":" there"},"finish_reason":null,"raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{"content":". How can"},"finish_reason":null,"raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{"content":" I help you out"},"finish_reason":null,"raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{"content":" today?"},"finish_reason":null,"raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[{"index":0,"delta":{},"finish_reason":"stop","raw_output":null}],"usage":null}
+
+data: {"id":"chatcmpl-e246fa2bc7c04b9687664d7e11edd7c7","object":"chat.completion.chunk","created":1798773354,"model":"accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b","choices":[],"usage":{"prompt_tokens":271,"total_tokens":283,"completion_tokens":12,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":0},"output_tokens_details":{"reasoning_tokens":0}}}
+
+data: [DONE]
+

@@ -1,0 +1,11 @@
+10:import subprocess
+19:RUNS = os.environ.get("OSM_RUNS", "/content/runs")
+81:    out = os.path.join(RUNS, job["id"])
+95:        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+129:label{display:block;font-size:13px;color:#9aa3b5;margin:14px 0 6px}
+130:input{display:block;width:100%;max-width:100%;min-width:0;background:#0e1116;border:1px solid #2a3242;
+137:button{display:block;width:100%;background:#2f6df6;color:#fff;border:0;border-radius:10px;
+175:    banner.style.display=j.model?'none':'block';
+196:  if(j.status!=='running'){clearInterval(timer);b.disabled=false;stat.textContent='خلص (كود '+j.code+')';}
+251:               "log": [], "status": "running", "code": None}
+259:    os.makedirs(RUNS, exist_ok=True)

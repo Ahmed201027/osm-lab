@@ -33,7 +33,10 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _p(self):
-        return self.path[3:] if self.path.startswith("/v1") else self.path
+        p = self.path[3:] if self.path.startswith("/v1") else self.path
+        if up_base().endswith("text.pollinations.ai") and p.startswith("/chat/completions"):
+            return "/openai"
+        return p
 
     def do_GET(self):
         try:
@@ -50,6 +53,8 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(raw.decode())
         except Exception:
             body = {}
+        if not body.get("model"):
+            body["model"] = os.environ.get("PROXY_MODEL", "openai")
         cap_tok(body)
         body.setdefault("repeat_penalty", 1.1)
         body.setdefault("presence_penalty", 0.3)

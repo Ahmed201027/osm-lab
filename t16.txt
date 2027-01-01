@@ -1,0 +1,19 @@
+214:    def do_GET(self):
+215-        if self.path == "/" or self.path.startswith("/?"):
+216-            return self._send(200, PAGE, "text/html; charset=utf-8")
+217-        if self.path == "/api/health":
+218-            return self._send(200, json.dumps({
+219-                "ok": True,
+220-                "osm": os.path.exists(OSM),
+221-                "endpoint": ENDPOINT,
+222-                "model": model_ok(),
+223-            }))
+224-        m = re.match(r"^/api/log/(\w+)$", self.path)
+225-        if m:
+226-            job = JOBS.get(m.group(1))
+227-            if not job:
+228-                return self._send(404, '{"error":"no such job"}')
+229-            return self._send(200, json.dumps(job, ensure_ascii=False))
+230-        return self._send(404, '{"error":"not found"}')
+231-
+232-    def do_POST(self):

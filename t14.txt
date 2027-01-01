@@ -1,0 +1,38 @@
+    if job["scope"]:
+        cmd += ["-scope", job["scope"]]
+    if job["look"]:
+        cmd += ["-look"]
+    env = dict(os.environ, TERM="dumb", NO_COLOR="1", HOME=os.path.expanduser("~"))
+    add_line(job, "$ " + " ".join(cmd))
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, bufsize=1, env=env, cwd=out)
+        for line in p.stdout:
+            add_line(job, line)
+        p.wait()
+        job["code"] = p.returncode
+        add_line(job, "\n[انتهى، كود %d]" % p.returncode)
+        for name in ("report.md", "REPORT.md", "report.json", "state.json"):
+            f = os.path.join(out, name)
+            if os.path.exists(f):
+                add_line(job, "\n=== %s ===\n" % name)
+                try:
+                    with open(f, errors="replace") as fh:
+                        add_line(job, fh.read()[:12000])
+                except Exception as e:
+                    add_line(job, repr(e))
+    except Exception as e:
+        add_line(job, "فشل التشغيل: %r" % (e,))
+        job["code"] = -1
+    job["status"] = "done"
+
+
+PAGE = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>osm</title><style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#0e1116;color:#e6e9ef;font-family:system-ui,Tahoma,sans-serif;overflow-x:hidden}
+header{position:sticky;top:0;z-index:5;background:#161b23;border-bottom:1px solid #232a36;
+  padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
