@@ -23,7 +23,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         base = up_base()
         try:
-            with urllib.request.urlopen(base + self.path, timeout=30) as r:
+            with urllib.request.urlopen(base + self.path.replace("/v1", "", 1), timeout=30) as r:
                 self._send(200, json.loads(r.read().decode() or "{}"))
         except Exception as e:
             self._send(200, {"object": "list", "data": [{"id": "local", "object": "model"}], "note": str(e)})
@@ -36,7 +36,7 @@ class H(BaseHTTPRequestHandler):
             return
         body["stream"] = True
         mt = body.get("max_tokens")
-        if not mt or int(mt) > MAXTOK:
+        if mt is None or int(mt) < 0 or int(mt) > MAXTOK:
             body["max_tokens"] = MAXTOK
         base = up_base()
         path = self.path if self.path.startswith("/v1") else "/v1/chat/completions"

@@ -153,11 +153,11 @@ button:disabled{opacity:.55}
 <main>
 <div id="banner">الموديل مش متصل دلوقتي. شغّل كولاب الأول (سيرفر الموديل + النفق) وبعدين اضغط شغّل.</div>
 <label for="url">الهدف (لينك)</label>
-<input id="url" value="https://demo.testfire.net" dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+<input id="url" dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
 <label for="task">المهمة</label>
-<input id="task" value="find security issues and report what you find">
+<input id="task">
 <label for="scope">النطاق (scope)</label>
-<input id="scope" value="demo.testfire.net" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false">
+<input id="scope" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false">
 <div class="hint">اسم الدومين بس، من غير https:// ومن غير أي مسار.</div>
 <div class="row"><label class="check"><input type="checkbox" id="look"> قراءة بس (GET فقط)</label></div>
 <div class="hint">سيبها فاضية لو عايز فحص كامل يبعت بيانات (POST).</div>
